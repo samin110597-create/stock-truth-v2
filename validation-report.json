@@ -1,58 +1,58 @@
 {
-  "generated_at": "2026-12-01T11:06:08.824Z",
+  "generated_at": "2026-12-02T12:03:27.618Z",
   "method": "Retrospective causal replay; no verified OOS probability claims.",
   "tickers": [
     {
       "symbol": "AAOI",
-      "daily_bars": 2512,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4644,
         "15M": 1548,
         "30M": 774,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 2512,
-        "1W": 521,
-        "1M": 120
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
+        "1W": 104,
+        "1M": 24
       },
-      "strict_n": 5,
-      "adaptive_n": 9,
+      "strict_n": 0,
+      "adaptive_n": 0,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 9,
-          "wins": 6,
-          "frequency": 0.6666666666666666,
+          "n": 0,
+          "wins": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0.35419734749908977,
-            "high": 0.879418401317257
+            "low": null,
+            "high": null
           },
-          "mean_net_r": 0.8546979563975948,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         },
         {
           "target": "TP2",
-          "n": 5,
-          "wins": 4,
-          "frequency": 0.8,
+          "n": 0,
+          "wins": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0.3755282641185388,
-            "high": 0.9637768390302125
+            "low": null,
+            "high": null
           },
-          "mean_net_r": 1.9864511882102889,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         },
         {
           "target": "TP3",
-          "n": 5,
-          "wins": 3,
-          "frequency": 0.6,
+          "n": 0,
+          "wins": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0.23071993220883708,
-            "high": 0.8823817688407467
+            "low": null,
+            "high": null
           },
-          "mean_net_r": 3.1900716864454015,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         }
       ],
       "status": "INSUFFICIENT DATA",
@@ -60,14 +60,14 @@
     },
     {
       "symbol": "AEHR",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -116,14 +116,14 @@
     },
     {
       "symbol": "ALAB",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4644,
         "15M": 1548,
         "30M": 774,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -172,14 +172,14 @@
     },
     {
       "symbol": "AMAT",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -228,14 +228,14 @@
     },
     {
       "symbol": "AMBA",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3161,
         "15M": 1053,
         "30M": 526,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -284,14 +284,14 @@
     },
     {
       "symbol": "APP",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4644,
         "15M": 1548,
         "30M": 774,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -340,14 +340,14 @@
     },
     {
       "symbol": "AVGO",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
-        "5M": 4644,
-        "15M": 1548,
-        "30M": 774,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "5M": 3162,
+        "15M": 1054,
+        "30M": 527,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -396,14 +396,14 @@
     },
     {
       "symbol": "AXTI",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -452,14 +452,14 @@
     },
     {
       "symbol": "BE",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
-        "5M": 4642,
-        "15M": 1547,
-        "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "5M": 3162,
+        "15M": 1054,
+        "30M": 527,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -508,14 +508,14 @@
     },
     {
       "symbol": "CIFR",
-      "daily_bars": 1535,
+      "daily_bars": 1536,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 1535,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 1536,
         "1W": 318,
         "1M": 73
       },
@@ -564,14 +564,14 @@
     },
     {
       "symbol": "CRWV",
-      "daily_bars": 421,
+      "daily_bars": 422,
       "timeframes": {
         "5M": 4644,
         "15M": 1548,
         "30M": 774,
-        "1H": 2919,
-        "4H": 830,
-        "1D": 421,
+        "1H": 2926,
+        "4H": 832,
+        "1D": 422,
         "1W": 87,
         "1M": 20
       },
@@ -620,55 +620,55 @@
     },
     {
       "symbol": "GLD",
-      "daily_bars": 500,
+      "daily_bars": 2512,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
-        "1W": 104,
-        "1M": 24
+        "1H": 3477,
+        "4H": 989,
+        "1D": 2512,
+        "1W": 521,
+        "1M": 119
       },
-      "strict_n": 0,
-      "adaptive_n": 1,
+      "strict_n": 2,
+      "adaptive_n": 9,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 1,
-          "wins": 0,
-          "frequency": 0,
+          "n": 9,
+          "wins": 4,
+          "frequency": 0.4444444444444444,
           "ci95": {
-            "low": 0,
-            "high": 0.7934567085261071
+            "low": 0.188775429471914,
+            "high": 0.7333526542559703
           },
-          "mean_net_r": -1.8058322511887344,
+          "mean_net_r": 0.08221877830955034,
           "classification": "CALCULATION"
         },
         {
           "target": "TP2",
-          "n": 0,
+          "n": 5,
           "wins": 0,
-          "frequency": null,
+          "frequency": 0,
           "ci95": {
-            "low": null,
-            "high": null
+            "low": 0,
+            "high": 0.43449149475208104
           },
-          "mean_net_r": null,
-          "classification": "UNAVAILABLE"
+          "mean_net_r": -1.5338737722246083,
+          "classification": "CALCULATION"
         },
         {
           "target": "TP3",
-          "n": 0,
+          "n": 4,
           "wins": 0,
-          "frequency": null,
+          "frequency": 0,
           "ci95": {
-            "low": null,
-            "high": null
+            "low": 0,
+            "high": 0.48990002040399916
           },
-          "mean_net_r": null,
-          "classification": "UNAVAILABLE"
+          "mean_net_r": -2.141093291228555,
+          "classification": "CALCULATION"
         }
       ],
       "status": "INSUFFICIENT DATA",
@@ -676,54 +676,54 @@
     },
     {
       "symbol": "GOOG",
-      "daily_bars": 2512,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4644,
         "15M": 1548,
         "30M": 774,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 2512,
-        "1W": 521,
-        "1M": 120
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
+        "1W": 104,
+        "1M": 24
       },
-      "strict_n": 4,
-      "adaptive_n": 10,
+      "strict_n": 2,
+      "adaptive_n": 3,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 10,
-          "wins": 2,
-          "frequency": 0.2,
+          "n": 3,
+          "wins": 0,
+          "frequency": 0,
           "ci95": {
-            "low": 0.05668094798069326,
-            "high": 0.5098431532792767
+            "low": 0,
+            "high": 0.5615060804490177
           },
-          "mean_net_r": -0.762115404258035,
+          "mean_net_r": -1.1152532725133393,
           "classification": "CALCULATION"
         },
         {
           "target": "TP2",
-          "n": 8,
-          "wins": 1,
-          "frequency": 0.125,
+          "n": 1,
+          "wins": 0,
+          "frequency": 0,
           "ci95": {
-            "low": 0.02241690886329617,
-            "high": 0.4708948057698615
+            "low": 0,
+            "high": 0.7934567085261071
           },
-          "mean_net_r": -0.6804923539350158,
+          "mean_net_r": -1.0932573372092345,
           "classification": "CALCULATION"
         },
         {
           "target": "TP3",
-          "n": 7,
-          "wins": 1,
-          "frequency": 0.14285714285714285,
+          "n": 1,
+          "wins": 0,
+          "frequency": 0,
           "ci95": {
-            "low": 0.02567895594897479,
-            "high": 0.51313450331903
+            "low": 0,
+            "high": 0.7934567085261071
           },
-          "mean_net_r": -0.2849623204421866,
+          "mean_net_r": -1.0932573372092345,
           "classification": "CALCULATION"
         }
       ],
@@ -732,14 +732,14 @@
     },
     {
       "symbol": "IREN",
-      "daily_bars": 1263,
+      "daily_bars": 1264,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 1263,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 1264,
         "1W": 262,
         "1M": 60
       },
@@ -788,54 +788,54 @@
     },
     {
       "symbol": "META",
-      "daily_bars": 500,
+      "daily_bars": 2512,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
-        "1W": 104,
-        "1M": 24
+        "1H": 3478,
+        "4H": 989,
+        "1D": 2512,
+        "1W": 521,
+        "1M": 119
       },
-      "strict_n": 0,
-      "adaptive_n": 1,
+      "strict_n": 5,
+      "adaptive_n": 9,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 1,
-          "wins": 0,
-          "frequency": 0,
+          "n": 9,
+          "wins": 3,
+          "frequency": 0.3333333333333333,
           "ci95": {
-            "low": 0,
-            "high": 0.7934567085261071
+            "low": 0.12058159868274293,
+            "high": 0.6458026525009102
           },
-          "mean_net_r": -1.126951533234155,
+          "mean_net_r": -0.19546615820965205,
           "classification": "CALCULATION"
         },
         {
           "target": "TP2",
-          "n": 1,
-          "wins": 0,
-          "frequency": 0,
+          "n": 6,
+          "wins": 2,
+          "frequency": 0.3333333333333333,
           "ci95": {
-            "low": 0,
-            "high": 0.7934567085261071
+            "low": 0.09676933255921683,
+            "high": 0.7000116786584712
           },
-          "mean_net_r": -1.126951533234155,
+          "mean_net_r": 0.10425338610532568,
           "classification": "CALCULATION"
         },
         {
           "target": "TP3",
-          "n": 1,
+          "n": 2,
           "wins": 0,
           "frequency": 0,
           "ci95": {
             "low": 0,
-            "high": 0.7934567085261071
+            "high": 0.6576280471103807
           },
-          "mean_net_r": -1.126951533234155,
+          "mean_net_r": -1.0881143761460663,
           "classification": "CALCULATION"
         }
       ],
@@ -846,14 +846,14 @@
       "symbol": "MRVL",
       "daily_bars": 2512,
       "timeframes": {
-        "5M": 3162,
-        "15M": 1054,
-        "30M": 527,
-        "1H": 3471,
-        "4H": 987,
+        "5M": 4644,
+        "15M": 1548,
+        "30M": 774,
+        "1H": 3478,
+        "4H": 989,
         "1D": 2512,
         "1W": 521,
-        "1M": 120
+        "1M": 119
       },
       "strict_n": 4,
       "adaptive_n": 7,
@@ -900,14 +900,14 @@
     },
     {
       "symbol": "MU",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
-        "5M": 3162,
-        "15M": 1054,
-        "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "5M": 4644,
+        "15M": 1548,
+        "30M": 774,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -956,14 +956,14 @@
     },
     {
       "symbol": "NBIS",
-      "daily_bars": 529,
+      "daily_bars": 530,
       "timeframes": {
-        "5M": 3162,
-        "15M": 1054,
-        "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 529,
+        "5M": 4644,
+        "15M": 1548,
+        "30M": 774,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 530,
         "1W": 110,
         "1M": 25
       },
@@ -1012,14 +1012,14 @@
     },
     {
       "symbol": "NVDA",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1073,11 +1073,11 @@
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3470,
-        "4H": 987,
+        "1H": 3477,
+        "4H": 989,
         "1D": 2512,
         "1W": 521,
-        "1M": 120
+        "1M": 119
       },
       "strict_n": 5,
       "adaptive_n": 17,
@@ -1126,14 +1126,14 @@
       "symbol": "QQQ",
       "daily_bars": 2512,
       "timeframes": {
-        "5M": 3162,
-        "15M": 1054,
-        "30M": 527,
-        "1H": 3471,
-        "4H": 987,
+        "5M": 4644,
+        "15M": 1548,
+        "30M": 774,
+        "1H": 3478,
+        "4H": 989,
         "1D": 2512,
         "1W": 521,
-        "1M": 120
+        "1M": 119
       },
       "strict_n": 2,
       "adaptive_n": 7,
@@ -1147,7 +1147,7 @@
             "low": 0.0822171657090155,
             "high": 0.6410709098517873
           },
-          "mean_net_r": -0.26080114702335033,
+          "mean_net_r": -0.26080114702333956,
           "classification": "CALCULATION"
         },
         {
@@ -1180,14 +1180,14 @@
     },
     {
       "symbol": "SLV",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
-        "5M": 4642,
-        "15M": 1547,
-        "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "5M": 3162,
+        "15M": 1054,
+        "30M": 527,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1236,14 +1236,14 @@
     },
     {
       "symbol": "SMH",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3471,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3478,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1292,14 +1292,14 @@
     },
     {
       "symbol": "SNDK",
-      "daily_bars": 445,
+      "daily_bars": 446,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3090,
-        "4H": 879,
-        "1D": 445,
+        "1H": 3097,
+        "4H": 881,
+        "1D": 446,
         "1W": 92,
         "1M": 21
       },
@@ -1348,14 +1348,14 @@
     },
     {
       "symbol": "SPY",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
-        "5M": 4642,
-        "15M": 1547,
-        "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "5M": 3162,
+        "15M": 1054,
+        "30M": 527,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1404,31 +1404,31 @@
     },
     {
       "symbol": "USAR",
-      "daily_bars": 431,
+      "daily_bars": 849,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 2992,
-        "4H": 851,
-        "1D": 431,
-        "1W": 89,
-        "1M": 20
+        "1H": 2999,
+        "4H": 853,
+        "1D": 849,
+        "1W": 176,
+        "1M": 40
       },
       "strict_n": 0,
-      "adaptive_n": 0,
+      "adaptive_n": 1,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 0,
+          "n": 1,
           "wins": 0,
-          "frequency": null,
+          "frequency": 0,
           "ci95": {
-            "low": null,
-            "high": null
+            "low": 0,
+            "high": 0.7934567085261071
           },
-          "mean_net_r": null,
-          "classification": "UNAVAILABLE"
+          "mean_net_r": 1.364965087034908,
+          "classification": "CALCULATION"
         },
         {
           "target": "TP2",
@@ -1460,54 +1460,54 @@
     },
     {
       "symbol": "VPG",
-      "daily_bars": 500,
+      "daily_bars": 2512,
       "timeframes": {
-        "5M": 3001,
-        "15M": 910,
-        "30M": 407,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
-        "1W": 104,
-        "1M": 24
+        "5M": 3003,
+        "15M": 912,
+        "30M": 409,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 2512,
+        "1W": 521,
+        "1M": 119
       },
-      "strict_n": 0,
-      "adaptive_n": 1,
+      "strict_n": 5,
+      "adaptive_n": 15,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 1,
+          "n": 15,
           "wins": 0,
           "frequency": 0,
           "ci95": {
-            "low": 0,
-            "high": 0.7934567085261071
+            "low": -1.3877787807814457e-17,
+            "high": 0.20388926630434784
           },
-          "mean_net_r": -1.0407259532213282,
+          "mean_net_r": -0.9907468516573449,
           "classification": "CALCULATION"
         },
         {
           "target": "TP2",
-          "n": 1,
+          "n": 11,
           "wins": 0,
           "frequency": 0,
           "ci95": {
-            "low": 0,
-            "high": 0.7934567085261071
+            "low": 2.7755575615628914e-17,
+            "high": 0.2588400172488141
           },
-          "mean_net_r": -1.0407259532213282,
+          "mean_net_r": -0.9504820236275285,
           "classification": "CALCULATION"
         },
         {
           "target": "TP3",
-          "n": 1,
+          "n": 8,
           "wins": 0,
           "frequency": 0,
           "ci95": {
             "low": 0,
-            "high": 0.7934567085261071
+            "high": 0.3244156195108769
           },
-          "mean_net_r": -1.0407259532213282,
+          "mean_net_r": -0.8977158274951496,
           "classification": "CALCULATION"
         }
       ],
@@ -1516,14 +1516,14 @@
     },
     {
       "symbol": "VRT",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1572,54 +1572,54 @@
     },
     {
       "symbol": "VST",
-      "daily_bars": 2512,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4642,
         "15M": 1547,
         "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 2512,
-        "1W": 521,
-        "1M": 120
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
+        "1W": 104,
+        "1M": 24
       },
-      "strict_n": 2,
-      "adaptive_n": 8,
+      "strict_n": 0,
+      "adaptive_n": 1,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 8,
-          "wins": 1,
-          "frequency": 0.125,
+          "n": 1,
+          "wins": 0,
+          "frequency": 0,
           "ci95": {
-            "low": 0.02241690886329617,
-            "high": 0.4708948057698615
+            "low": 0,
+            "high": 0.7934567085261071
           },
-          "mean_net_r": -0.761110662367324,
+          "mean_net_r": -1.0518789532281798,
           "classification": "CALCULATION"
         },
         {
           "target": "TP2",
-          "n": 5,
+          "n": 1,
           "wins": 0,
           "frequency": 0,
           "ci95": {
             "low": 0,
-            "high": 0.43449149475208104
+            "high": 0.7934567085261071
           },
-          "mean_net_r": -0.7229367974329832,
+          "mean_net_r": -1.0518789532281798,
           "classification": "CALCULATION"
         },
         {
           "target": "TP3",
-          "n": 3,
+          "n": 1,
           "wins": 0,
           "frequency": 0,
           "ci95": {
             "low": 0,
-            "high": 0.5615060804490177
+            "high": 0.7934567085261071
           },
-          "mean_net_r": -1.085814627608068,
+          "mean_net_r": -1.0518789532281798,
           "classification": "CALCULATION"
         }
       ],
@@ -1628,14 +1628,14 @@
     },
     {
       "symbol": "XLE",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1689,11 +1689,11 @@
         "5M": 3162,
         "15M": 1054,
         "30M": 527,
-        "1H": 3470,
-        "4H": 987,
+        "1H": 3477,
+        "4H": 989,
         "1D": 2512,
         "1W": 521,
-        "1M": 120
+        "1M": 119
       },
       "strict_n": 4,
       "adaptive_n": 10,
@@ -1740,14 +1740,14 @@
     },
     {
       "symbol": "XLK",
-      "daily_bars": 500,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4642,
         "15M": 1547,
         "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 500,
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
         "1W": 104,
         "1M": 24
       },
@@ -1796,55 +1796,55 @@
     },
     {
       "symbol": "XLU",
-      "daily_bars": 2512,
+      "daily_bars": 501,
       "timeframes": {
         "5M": 4642,
         "15M": 1547,
         "30M": 773,
-        "1H": 3470,
-        "4H": 987,
-        "1D": 2512,
-        "1W": 521,
-        "1M": 120
+        "1H": 3477,
+        "4H": 989,
+        "1D": 501,
+        "1W": 104,
+        "1M": 24
       },
-      "strict_n": 2,
-      "adaptive_n": 9,
+      "strict_n": 0,
+      "adaptive_n": 0,
       "adaptive_metrics": [
         {
           "target": "TP1",
-          "n": 9,
-          "wins": 1,
-          "frequency": 0.1111111111111111,
+          "n": 0,
+          "wins": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0.019890371327130535,
-            "high": 0.4350062147680601
+            "low": null,
+            "high": null
           },
-          "mean_net_r": -0.6889675366028931,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         },
         {
           "target": "TP2",
-          "n": 8,
-          "wins": 1,
-          "frequency": 0.125,
+          "n": 0,
+          "wins": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0.02241690886329617,
-            "high": 0.4708948057698615
+            "low": null,
+            "high": null
           },
-          "mean_net_r": -0.4504372998355553,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         },
         {
           "target": "TP3",
-          "n": 2,
+          "n": 0,
           "wins": 0,
-          "frequency": 0,
+          "frequency": null,
           "ci95": {
-            "low": 0,
-            "high": 0.6576280471103807
+            "low": null,
+            "high": null
           },
-          "mean_net_r": -1.2397858598609486,
-          "classification": "CALCULATION"
+          "mean_net_r": null,
+          "classification": "UNAVAILABLE"
         }
       ],
       "status": "INSUFFICIENT DATA",
