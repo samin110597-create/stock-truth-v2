@@ -189,7 +189,7 @@ async function refreshOpenAccuracy(snapshot){
 }
 function paintQuote(message=''){
   const f=quoteFreshness(activeQuote),gate=quoteGate(activeSymbol,activeQuote),market=activeAnalysis?freshnessGate(activeAnalysis).market:null;
-  clearTimeout(expiryTimer);if(gate.allowed)expiryTimer=setTimeout(()=>{paintQuote();enforceFreshness();},Math.max(10,(activeQuote.as_of+900-Date.now()/1000)*1000+10));
+  clearTimeout(expiryTimer);if(gate.allowed)expiryTimer=setTimeout(()=>{paintQuote();enforceFreshness();},Math.max(10,(activeQuote.as_of+(gate.status==='Regular session'?90:180)-Date.now()/1000)*1000+10));
   $('#quote-status').innerHTML=`<div class="label">${esc(activeSymbol||'')} · ${esc(gate.allowed?f.label:gate.status)}${market?.state==='CLOSED'?' · REGULAR MARKET CLOSED':''}</div><div class="quote-price">${gate.allowed?money(activeQuote?.price):'—'}</div><div class="micro">${!gate.allowed&&activeQuote?'Historical quote only: '+money(activeQuote.price)+' · ':''}Market time: ${eastern(activeQuote?.as_of)} · ${esc(activeQuote?.provider||'No quote source available')}<br>Retrieved: ${eastern(activeQuote?.fetched_at)}. US stock checks require a matching session and a timestamp within 90 seconds in regular hours or 180 seconds in extended hours. Older prices are historical.${message?'<br>'+esc(message):''}</div>`;
 }
 async function refreshPrice(){

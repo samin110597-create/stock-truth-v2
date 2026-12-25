@@ -34,7 +34,7 @@ function render(){
   const subset=rows.filter(r=>r.symbol.includes(filter));
   const key=r=>alt?r.alt:points(r);
   subset.sort((a,b)=>(key(b)??-Infinity)-(key(a)??-Infinity)||a.symbol.localeCompare(b.symbol));
-  $('coverage').textContent=subset.length+' symbols · '+subset.filter(r=>r.alt!=null).length+' eligible GEX comparisons. Missing scores appear last.';
+  $('coverage').textContent=subset.length+(subset.length===1?' symbol':' symbols')+' · '+subset.filter(r=>r.alt!=null).length+' eligible GEX comparisons. Missing scores appear last.';
   const content=table(['Symbol','Daily close','Session price','Base','GEX test',...(trend?['RSI (14)','MACD','7-day avg','30-day avg']:['Stage','Review'])],subset.map(r=>{
     const price=r.ctx.q;
     const row=[`<button class="name" data-symbol="${r.symbol}">${r.symbol}</button>`,
