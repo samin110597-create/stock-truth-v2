@@ -33,14 +33,16 @@ def panel(ticker):
     prices = prices.loc[prices.date.astype(str)>='2018-01-01'].copy()
     prices.date = pd.to_datetime(prices.date)
     prices = prices.sort_values('date').set_index('date')
-    assert prices.symbol.eq(ticker).all() and prices.index.is_unique and (prices.split_coefficient == 1).all()
+    assert prices.symbol.eq(ticker).all() and prices.index.is_unique and (prices.split_coefficient.dropna() == 1).all()
+    # The IWM file has null split metadata. Reject potential discontinuities instead of adjusting by guesswork.
+    assert (prices.open / prices.close.shift(1)).dropna().between(.65,1.35).all()
     assert (prices.low > 0).all() and (prices[['close','open']].min(axis=1) >= prices.low).all()
     assert (prices[['close','open']].max(axis=1) <= prices.high).all()
     parts = []
     for year in range(2019, 2026):
         df = read(root+f'options_{year}.parquet',
                   ['date','symbol','expiration','strike','type','open_interest','gamma'])
-        assert df.symbol.eq(ticker).all()
+        assert df.symbol.eq(ticker).all(), list(df.symbol.unique())[:2]
         df['date'] = pd.to_datetime(df.date)
         dte = (pd.to_datetime(df.expiration)-df.date).dt.days
         side = df.type.str.lower().map({'call':1, 'put':-1, 'c':1, 'p':-1})
