@@ -82,17 +82,92 @@ async function history(symbol,tf,env){
   return {symbol,timeframe:tf,provider:'Yahoo server OHLCV',format:'yahoo',payload,fetched_at,source_attempts};
   }catch(error){source_attempts.push({provider:'Yahoo',status:failureCode(error)});if(older)return older;throw error;}
 }
+const daysOff=new Set(('2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26 2026-12-25 '+
+ '2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24 '+
+ '2028-01-17 2028-02-21 2028-04-14 2028-05-29 2028-06-19 2028-07-04 2028-09-04 2028-11-23 2028-12-25').split(' '))
+const shortDays=new Set(['2026-11-27','2026-12-24','2027-11-26','2028-07-03','2028-11-24'])
+const nyTime=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hourCycle:'h23',hour:'2-digit',minute:'2-digit'})
+function sessionAt(t){
+ const a=Object.fromEntries(nyTime.formatToParts(t).map(({type,value})=>[type,value]))
+ const day=a.year+'-'+a.month+'-'+a.day, m=60*a.hour+Number(a.minute),half=shortDays.has(day)
+ const close=half?780:960, end=half?1020:1200
+ const off=(a.year<'2026'||a.year>'2028')||[0,6].includes(new Date(day).getUTCDay())||daysOff.has(day)||m<240||m>=end
+ const name=off?'Outside reader hours':m<570?'Premarket':m<close?'Regular session':'After-hours'
+ return {day,m,name,close,off,regular:name==='Regular session',key:day+name}
+}
+
+function timely(q,symbol,now=Date.now()){
+  if(!q || q.symbol!==symbol || !Number.isFinite(q.as_of) ||
+    !(Number.isFinite(q.price)&&q.price>0) || q.currency && q.currency!=='USD')return false;
+  const t=q.as_of*1000,ss=sessionAt(now);
+  return !ss.off && t<=now && now-t<=(ss.regular?90000:180000) && sessionAt(t).key===ss.key;
+}
+
+export function minutePoint(payload,s,now=Date.now()){
+  const x=payload?.chart?.result?.[0], q=x?.indicators?.quote?.[0];
+  if (x?.meta?.symbol!==s || x?.meta?.currency!=='USD' || !q || !Array.isArray(x.timestamp))return null;
+  for(let i=x.timestamp.length-1;i>=0;i--){
+    const t=x.timestamp[i], p=q.close?.[i], v=q.volume?.[i];
+    if(!Number.isFinite(t)||t%60!==0||t*1000+60000>now||!Number.isFinite(v)||v<=0||!Number.isFinite(p)||p<=0)continue;
+    const point={symbol:s,price:p,as_of:t,currency:'USD',provider:'Yahoo · closed minute (start time)'};
+    if(timely(point,s,now))return point;
+  }
+  return null;
+}
+export async function sessionQuote(s,env){
+  const now=Date.now(), ss=sessionAt(now);
+  if(ss.off)return {symbol:s,status:'CLOSED'};
+  let best=null;
+  if(ss.regular){
+    try{const q=await getQuote(s,env);if(timely(q,s))best=q;}catch{}
+  }else if(env.FMP_KEY){
+    try{
+      const url='https://financialmodelingprep.com/stable/aftermarket-trade?'+new URLSearchParams({symbol:s,apikey:env.FMP_KEY});
+      const list=await upstream('fmp',url,{},'extended');
+      for(const row of Array.isArray(list)?list:[]){
+        if(row.symbol!==s || !Number.isSafeInteger(row.timestamp))continue;
+        const q=quote(s,row.price,row.timestamp>1e12?row.timestamp/1000:row.timestamp,'FMP extended trade');
+        if(timely(q,s)&&(!best || q.as_of>best.as_of))best=q;
+      }
+    }catch{}
+  }
+  if(!best)try{
+    const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(s)+'?range=1d&interval=1m&includePrePost=true';
+    best=minutePoint(await upstream('yahoo',url,{},'session-minute'),s);
+  }catch{}
+  return timely(best,s)?{...best,status:'RECENT',session:ss.name}:{symbol:s,status:'UNAVAILABLE'};
+}
+
 export default {async fetch(request,env,ctx){
   const url=new URL(request.url);
   if(request.method==='OPTIONS')return new Response(null,{headers});
   if(request.method!=='GET')return response({error:'Method not allowed'},405);
   if(url.pathname==='/health')return response({status:'OK',service:'stock-truth-data',version:1,providers:{finnhub:!!env.FINNHUB_KEY,fmp:!!env.FMP_KEY,massive:!!env.MASSIVE_KEY},limits:'Cached, bounded requests; no training or scans'},200,60);
-  if(!['/v1/quote','/v1/history'].includes(url.pathname))return response({error:'Not found'},404);
+  if(!['/v1/quote','/v1/history','/v1/session'].includes(url.pathname))return response({error:'Not found'},404);
   const symbol=(url.searchParams.get('symbol')||'').trim().toUpperCase(),tf=url.searchParams.get('timeframe')||'1D';
   if(!valid(symbol)||!['15M','1H','4H','1D'].includes(tf))return response({error:'Invalid symbol or timeframe'},400);
+  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
+  if(url.pathname==='/v1/session'){
+    if(!/^[A-Z]{1,6}$/.test(symbol))return response({error:'US ticker required'},400);
+    const key=new Request(url.origin+'/v1/session?symbol='+symbol);
+    const cache=globalThis.caches?.default;
+    const cached=await cache?.match(key);
+    if(cached && timely(await cached.clone().json(),symbol))return cached;
+    if(!budget('ip:'+ip,30,60000))return response({error:'Please wait before refreshing again'},429);
+    if(env.REQUEST_LIMITER && !(await env.REQUEST_LIMITER.limit({key:ip})).success)return response({error:'Please wait'},429);
+    if(pending.has(key.url))return (await pending.get(key.url)).clone();
+    const task=(async()=>{
+      const data=await sessionQuote(symbol,env);
+      const reply=response(data,200,data.status==='RECENT'?14:0);
+      if(cache && data.status==='RECENT')ctx.waitUntil(cache.put(key,reply.clone()));
+      return reply;
+    })();
+    pending.set(key.url,task);
+    try{return (await task).clone();}finally{pending.delete(key.url)}
+  }
   const isQuote=url.pathname==='/v1/quote',key=new Request(url.origin+url.pathname+'?'+new URLSearchParams({symbol,...(isQuote?{}:{timeframe:tf,historyVersion:'4'})}));
   const cache=globalThis.caches?.default,cached=cache&&await cache.match(key);if(cached){if(!isQuote)return cached;const q=await cached.clone().json();if(Number.isFinite(q.as_of)&&Date.now()/1000-q.as_of<=900)return cached;}
-  const ip=request.headers.get('CF-Connecting-IP')||'unknown';if(!budget('ip:'+ip,30,60000))return response({symbol,error:'Please wait before refreshing again'},429);
+  if(!budget('ip:'+ip,30,60000))return response({symbol,error:'Please wait before refreshing again'},429);
   if(env.REQUEST_LIMITER){const {success}=await env.REQUEST_LIMITER.limit({key:ip});if(!success)return response({symbol,error:'Please wait before refreshing again'},429);}
   const token=key.url;if(pending.has(token))return (await pending.get(token)).clone();
   const task=(async()=>{try{const data=isQuote?await getQuote(symbol,env):await history(symbol,tf,env),r=response(data,200,isQuote?Math.max(1,Math.min(data.provider==='FMP'?900:60,Math.floor(data.as_of+900-Date.now()/1000))):tf==='1D'?900:300);if(cache)ctx.waitUntil(cache.put(key,r.clone()));return r;}catch{const r=response({symbol,error:'Source unavailable; use independent browser fallback'},503,30);if(cache)ctx.waitUntil(cache.put(key,r.clone()));return r;}})();

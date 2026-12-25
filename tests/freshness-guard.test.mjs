@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {quoteGate,freshnessGate,gateAnalysis} from '../quant/src/freshness-guard.mjs';
+import {currentGate,quoteGate,freshnessGate,gateAnalysis} from '../quant/src/freshness-guard.mjs';
 import {forecastRecord} from '../quant/src/accuracy.mjs';
 const open=Date.parse('2026-10-08T13:30:00Z')/1000,close=open+23400;
 const calendar={sessions:{'2026-10-07':[open-86400,close-86400],'2026-10-08':[open,close],'2026-10-09':[open+86400,close+86400]}};
@@ -33,7 +33,7 @@ test('closed market is labeled but never exempts an old price from the strict li
  assert.equal(g.market.state,'CLOSED');assert.equal(g.allowed,false);
 });
 test('expiry removes actionable plan and prevents new forecast records without mutating published inputs',()=>{
- const now=open+3600,q={...daily,quote:quote(now-900),state:{stage:'READY',quality:'A'},plan:{stop:90},forecast:{projection:{primary:{bar5:110}},monteCarlo:[1]}};
+ const now=open+3600,q={...daily,quote:quote(now-90),state:{stage:'READY',quality:'A'},plan:{stop:90},forecast:{projection:{primary:{bar5:110}},monteCarlo:[1]}};
  assert.equal(gateAnalysis(q,now).plan.stop,90);
  const expired=gateAnalysis(q,now+1);
  assert.equal(expired.plan,null);assert.equal(expired.state.quality,'WITHHELD');assert.equal(expired.forecast.projection,null);assert.equal(forecastRecord(expired),null);assert.equal(q.plan.stop,90);
@@ -41,4 +41,13 @@ test('expiry removes actionable plan and prevents new forecast records without m
 test('missing or expired exchange calendar cannot certify history',()=>{
  assert.equal(freshnessGate({...daily,calendar:null,quote:quote(open)},open).allowed,false);
  assert.equal(freshnessGate({...daily,quote:quote(close+7*86400)},close+7*86400).historyStatus,'UNKNOWN');
+});
+
+test('live sessions expire faster than the stored quote window',()=>{
+ for(const [now,limit] of [[open-3600,180],[open+3600,90],[close+3600,180]]){
+   assert.equal(currentGate('NEW',quote(now-limit),now).allowed,true);
+   assert.equal(currentGate('NEW',quote(now-limit-.1),now).allowed,false);
+   assert.equal(currentGate('NEW',quote(now-900),now).allowed,false);
+ }
+ for(const start of [open,close])assert.equal(currentGate('NEW',quote(start-1),start).allowed,false);
 });

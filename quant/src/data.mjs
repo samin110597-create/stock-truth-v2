@@ -1,3 +1,4 @@
+import {sessionAt} from './clock.mjs';
 import {freshestQuote} from './freshness.mjs';
 import {fetchJSON as json,publicQuote,publicHistory,publicResearch,normalizeHistory,refreshBlock} from './public-data.mjs';
 const PRODUCTS={GOLD:'GC',XAU:'GC',XAUUSD:'GC',GC:'GC',SILVER:'SI',XAG:'SI',XAGUSD:'SI',SI:'SI',OIL:'CL',WTI:'CL',CRUDE:'CL',CL:'CL',NATGAS:'NG',NATURALGAS:'NG',NG:'NG',COPPER:'HG',HG:'HG',PLATINUM:'PL',PL:'PL',PALLADIUM:'PA',PA:'PA',CORN:'ZC',ZC:'ZC',WHEAT:'ZW',ZW:'ZW',SOY:'ZS',SOYBEANS:'ZS',ZS:'ZS'};
@@ -26,7 +27,7 @@ function bundle(symbol,tf,block,timeframes,extra={}){
 async function saved(symbol,signal){try{const j=await json('../data/raw/'+encodeURIComponent(symbol)+'.json',signal,4000);return j.symbol===symbol?j:null;}catch{return null;}}
 export async function currentQuote(symbol,signal){
   const s=clean(symbol);if(!/^[A-Z0-9][A-Z0-9.\-^:=]{0,19}$/.test(s))return null;
-  const results=await Promise.allSettled([gateway('/v1/quote',s,null,signal),publicQuote(s,signal),saved(s,signal)]);
+  const results=await Promise.allSettled([gateway(sessionAt(Date.now()).off?'/v1/quote':'/v1/session',s,null,signal).then(q=>Number.isFinite(q.price)?q:gateway('/v1/quote',s,null,signal)),publicQuote(s,signal),saved(s,signal)]);
   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
   return freshestQuote(s,results.flatMap((r,i)=>r.status==='fulfilled'?(i===2?[r.value?.quote,...(r.value?.secured_quote_candidates||[])]:[r.value]):[]));
 }

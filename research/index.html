@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-State · Market research</title><link rel="stylesheet" href="./desk.css"></head>
+<body><header><a href="../quant/">Q-STATE</a><span>Market research</span><a href="../momentum/">Momentum scanner</a><a href="../record/">Stock Intel</a></header>
+<main><nav aria-label="Views"><a href="#screen">Stock screener</a><a href="#momentum">Momentum analysis</a><a href="#study">GEX backtest</a></nav>
+<section id="daily" hidden><div class="top"><div><h1 id="title"></h1><div id="clock" role="status"></div></div>
+<form><label>Check a US ticker <input maxlength="6" aria-label="US ticker" required pattern="[a-zA-Z]{1,6}" value="SPY" autocomplete="off"></label><button>Check now</button></form></div>
+<div id="quote" aria-live="polite"></div><p id="desc"></p><div class="pick"><input id="filter" placeholder="Filter symbols" aria-label="Filter symbols"><label><input type="checkbox" id="experimental"> Sort by experimental GEX score</label></div>
+<p id="coverage"></p><div class="scroller" id="grid"></div>
+<p class="small">Daily calculations use available Q-State history. Historical or incomplete rows stay out of the GEX ranking. Prices rotate through visible symbols with priority for your selected ticker. Only recent, matching observations qualify for comparisons. No trade execution.</p>
+</section><section id="study" hidden></section><p id="errors" role="alert"></p></main>
+<footer>Options snapshots by <a href="https://algoxflow.com/api">AlgoX Flow</a> · CC BY 4.0 · Data may be delayed. <a href="../build.json">Build record</a></footer>
+<script type="module" src="desk.mjs"></script></body></html>

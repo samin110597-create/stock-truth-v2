@@ -1,7 +1,7 @@
 import {createChart,CandlestickSeries,HistogramSeries,LineSeries,createSeriesMarkers} from '../vendor/lightweight-charts.mjs';
 import {loadMarketData,detectAsset,currentQuote} from './src/data.mjs';
 import {quoteFreshness,freshestQuote} from './src/freshness.mjs';
-import {quoteGate,freshnessGate,gateAnalysis} from './src/freshness-guard.mjs';
+import {currentGate as quoteGate,freshnessGate,gateAnalysis} from './src/freshness-guard.mjs';
 import {buildBriefing} from './src/briefing.mjs';
 import {plainLanguage} from './src/plain-language.mjs';
 import {pricePathHTML} from './src/price-path-view.mjs';
@@ -189,8 +189,8 @@ async function refreshOpenAccuracy(snapshot){
 }
 function paintQuote(message=''){
   const f=quoteFreshness(activeQuote),gate=quoteGate(activeSymbol,activeQuote),market=activeAnalysis?freshnessGate(activeAnalysis).market:null;
-  clearTimeout(expiryTimer);if(gate.allowed)expiryTimer=setTimeout(()=>{paintQuote();enforceFreshness();},Math.max(10,(activeQuote.as_of+900-Date.now()/1000)*1000+10));
-  $('#quote-status').innerHTML=`<div class="label">${esc(activeSymbol||'')} · ${esc(gate.allowed?f.label:gate.status)}${market?.state==='CLOSED'?' · REGULAR MARKET CLOSED':''}</div><div class="quote-price">${gate.allowed?money(activeQuote?.price):'—'}</div><div class="micro">${!gate.allowed&&activeQuote?'Historical quote only: '+money(activeQuote.price)+' · ':''}Market time: ${eastern(activeQuote?.as_of)} · ${esc(activeQuote?.provider||'No quote source available')}<br>Retrieved: ${eastern(activeQuote?.fetched_at)}. Strict limit: quote market time must be within 15 minutes, including outside regular hours. Older quotes are historical only; provider entitlement still applies.${message?'<br>'+esc(message):''}</div>`;
+  clearTimeout(expiryTimer);if(gate.allowed)expiryTimer=setTimeout(()=>{paintQuote();enforceFreshness();},Math.max(10,(activeQuote.as_of+(gate.status==='Regular session'?90:180)-Date.now()/1000)*1000+10));
+  $('#quote-status').innerHTML=`<div class="label">${esc(activeSymbol||'')} · ${esc(gate.allowed?f.label:gate.status)}${market?.state==='CLOSED'?' · REGULAR MARKET CLOSED':''}</div><div class="quote-price">${gate.allowed?money(activeQuote?.price):'—'}</div><div class="micro">${!gate.allowed&&activeQuote?'Historical quote only: '+money(activeQuote.price)+' · ':''}Market time: ${eastern(activeQuote?.as_of)} · ${esc(activeQuote?.provider||'No quote source available')}<br>Retrieved: ${eastern(activeQuote?.fetched_at)}. US stock checks require a matching session and a timestamp within 90 seconds in regular hours or 180 seconds in extended hours. Older prices are historical.${message?'<br>'+esc(message):''}</div>`;
 }
 async function refreshPrice(){
   if(!activeSymbol||detectAsset(activeSymbol,$('#asset').value)!=='STOCK')return;
@@ -200,7 +200,7 @@ async function refreshPrice(){
   catch(e){if(local===quoteRequest&&symbol===activeSymbol&&e.name!=='AbortError')paintQuote('Refresh failed; last successful quote retained with its original time.');}
   finally{if(local===quoteRequest)$('#refresh-quote').disabled=false;}
 }
-function schedulePrice(){clearInterval(quoteTimer);const interval=Number($('#quote-interval').value);if(interval)quoteTimer=setInterval(()=>{if(!document.hidden)refreshPrice();},interval);}
+function schedulePrice(){clearInterval(quoteTimer);const interval=Number($('#quote-interval').value);if(interval)quoteTimer=setInterval(()=>{if(!document.hidden&&(!globalThis.marketResearch||!globalThis.marketResearch.sessionAt(Date.now()).off))refreshPrice();},interval);}
 $('#refresh-quote').onclick=refreshPrice;$('#quote-interval').onchange=schedulePrice;
 // Refresh age labels without making network requests.
 setInterval(()=>{if(activeSymbol){paintQuote();enforceFreshness();}},1000);
@@ -219,7 +219,7 @@ function enforceFreshness(force=false){
 async function run(){
   const symbol=$('#symbol').value.trim().toUpperCase();if(!symbol)return;
   controller?.abort();quoteController?.abort();quoteRequest++;$('#refresh-quote').disabled=false;controller=new AbortController();const signal=controller.signal,id=++requestId;
-  activeAnalysis=null;lastGateAllowed=null;activeSymbol=symbol;activeQuote=null;paintQuote('Retrieving this ticker…');
+  activeAnalysis=null;lastGateAllowed=null;activeSymbol=symbol;globalThis.marketResearch?.forecast(symbol,null,null);activeQuote=null;paintQuote('Retrieving this ticker…');
   for(const key of ['decision','roadmap','price-study','chart','chart-note','source','distribution','trade','projections','state-grid','evidence','research','integrity','data-asof'])if($('#'+key))$('#'+key).innerHTML='';
   if(chart){chart.remove();chart=null;}$('#status').textContent='Retrieving available data and calculating Q-State Unified…';
   const asset=detectAsset(symbol,$('#asset').value),timeframe=$('#tf').value;
@@ -230,7 +230,13 @@ async function run(){
   try{
     const data=await loadMarketData({symbol,asset,timeframe,signal,quotePromise,researchPromise});if(id!==requestId)return;
     const q=analyzeQuant({...data});q.quote=data.quote;q.calendar=data.calendar;q.priceStudy=priceStudy(data.timeframeBlocks,data.calendar);q.research=data.research;q.calculatedAt=new Date().toISOString();q.apiContext=data.apiContext;q.dataStatus=data.dataStatus||'UNKNOWN';q.lastCompletedBar=data.lastCompletedBar||data.bars?.at(-1)?.end_ts||null;q.onDemand=!!data.onDemand;q.runtimeApiConfigured=!!data.runtimeApiConfigured;q.providerTrace=data.providerTrace||[];q.crossValidation=data.crossValidation||null;
-    activeQuote=freshestQuote(symbol,[activeQuote,data.quote]);q.quote=activeQuote;activeAnalysis=q;paintQuote(data.notice||'');const guarded=enforceFreshness(true);
+    activeQuote=freshestQuote(symbol,[activeQuote,data.quote]);q.quote=activeQuote;activeAnalysis=q;
+    const dayBlock=data.timeframeBlocks?.["1D"];
+    if(asset==="STOCK"&&dayBlock?.status==="COMPLETED BAR"&&dayBlock.bars?.length>=80){
+      const daily=q.timeframe==="1D"?q.state.heuristicScore:analyzeQuant({symbol,timeframe:"1D",scoreOnly:true,bars:dayBlock.bars.slice(-252)}).score;
+      globalThis.marketResearch?.forecast(symbol,daily,dayBlock.bars.at(-1).close);
+    }
+    paintQuote(data.notice||'');const guarded=enforceFreshness(true);
     try{if(guarded?.freshness.allowed&&!buildBriefing(q,guarded.freshness).path.moved)await recordIssuedForecast(guarded);const accuracy=await settleForCurrentSeries(q);if(id===requestId)renderAccuracy(accuracy);}catch{if(id===requestId)renderAccuracy(null);}
     if(id!==requestId)return;
     $('#status').textContent=`${guarded?.freshness.allowed?(data.notice||'READY'):'PLANNING MODE — '+guarded.freshness.reasons.join('; ')} · ${data.onDemand?'SECURE GATEWAY':'INDEPENDENT DATA FALLBACK'} · ${data.provider} · ${data.bars.length.toLocaleString()} completed ${data.timeframe} bars · ${q.dataStatus} · ${q.state.probabilityStatus}`;
