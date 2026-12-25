@@ -37,6 +37,16 @@ jobs:
         run: |
           npm test
           python -m py_compile scripts/collect_quant.py scripts/collect_quant_context.py scripts/train_quant_model.py scripts/build_laya_stock_dataset.py scripts/preprocess_stock_laya.py scripts/train_stock_laya_ddp.py scripts/evaluate_stock_laya.py services/stock_laya_service/app.py
+      - name: Validate the pinned momentum scanner
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p desks/scanner
+          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock_scanner-momentum/tar.gz/adfe2dce9e4d98b7f31256dd56a1aa7859a6cadb | tar xz --strip-components=1 -C desks/scanner
+          cd desks/scanner/frontend
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:run -- src/services/stockApi.test.ts src/services/session.test.ts
+          npm run build -- --base=/stock-truth-v2/momentum/
       - name: Restore optional data supplements
         run: node scripts/snapshot-store.mjs restore
       - name: Generate the exchange calendar
@@ -96,6 +106,23 @@ jobs:
         run: node scripts/deploy-gateway.mjs
       - run: npm run build
       - run: npm run check
+      - name: Build and check companion research tools
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/desks"
+          mkdir -p "$d"/{screener,trend,record}
+          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock-screener/tar.gz/df91dd8982b04e5ee257ad84271147566fdc4450 | tar xz --strip-components=1 -C "$d/screener"
+          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock-momentum-analysis/tar.gz/2d58f0d075d805b4ee8efb8081ab6726e550ff5d | tar xz --strip-components=1 -C "$d/trend"
+          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock-intel/tar.gz/refs/heads/main | tar xz --strip-components=1 -C "$d/record"
+          node --test quant/market-comparison.test.cjs
+          node --check research/desk.mjs
+          python -m unittest discover -s "$d/screener" -p test_market_context.py
+          python -m unittest discover -s "$d/trend" -p test_market_context.py
+          cp -R "$d/scanner/frontend/dist" dist/momentum
+          cp -R research dist/research
+          cp -R "$d/record/docs" dist/record
+          python scripts/research-build.py "$d/screener" "$d/trend"
+          for f in momentum/index.html research/index.html research/rows.json research/study.json record/index.html record/market-comparison.js; do test -s "dist/$f"; done
       - name: Save validation report and reviewable static build
         uses: actions/upload-artifact@v4
         with:
@@ -137,6 +164,11 @@ jobs:
                   result=json.load(urllib.request.urlopen(url+'?commit='+os.environ['EXPECTED_SHA'],timeout=15))
                   if result['commit']==os.environ['EXPECTED_SHA']:
                       print('LIVE artifact verified:',result['model_version'],result['commit'])
+                      for path in ('momentum/', 'record/', 'research/', 'research/rows.json', 'research/study.json', 'quant/market-comparison.js'):
+                          response=urllib.request.urlopen(os.environ['SITE_URL'].rstrip('/')+'/'+path+'?commit='+result['commit'],timeout=15)
+                          if response.status!=200 or not response.read(100):
+                              raise ValueError('Missing '+path)
+                          print('Verified public URL',path)
                       break
               except Exception:
                   pass

@@ -1,3 +1,4 @@
+import {sessionAt,timely} from './clock.mjs';
 import {marketSchedule,refreshBlock} from './public-data.mjs';
 export const MAX_QUOTE_AGE=900;
 export function quoteGate(symbol,quote,now=Date.now()/1000){
@@ -5,8 +6,14 @@ export function quoteGate(symbol,quote,now=Date.now()/1000){
   const age=now-quote.as_of;
   return {allowed:age<=MAX_QUOTE_AGE,status:age<=MAX_QUOTE_AGE?'WITHIN 15 MIN':'STALE QUOTE',age};
 }
+export function currentGate(symbol,quote,now=Date.now()/1000){
+  const first=quoteGate(symbol,quote,now);
+  if(!first.allowed || !/^[A-Z]{1,6}$/.test(symbol))return first;
+  const ss=sessionAt(now*1000), allowed=timely(quote,symbol,now*1000);
+  return {...first,allowed,status:allowed?ss.name:ss.off?'MARKET CLOSED':'STALE OR WRONG SESSION'};
+}
 export function freshnessGate(data,now=Date.now()/1000){
-  const quote=quoteGate(data.symbol,data.quote,now),cal=data.calendar;
+  const quote=currentGate(data.symbol,data.quote,now),cal=data.calendar;
   let market=null,historyStatus='UNKNOWN';
   if(cal?.sessions){
     const dates=Object.keys(cal.sessions).sort();
@@ -17,7 +24,7 @@ export function freshnessGate(data,now=Date.now()/1000){
     }
   }
   const reasons=[];
-  if(!quote.allowed)reasons.push(quote.status+' — no verified price within 15 minutes');
+  if(!quote.allowed)reasons.push(quote.status+' — no verified price for this session');
   if(historyStatus!=='COMPLETED BAR')reasons.push(historyStatus+' HISTORY — latest required completed candle unavailable');
   return {allowed:reasons.length===0,quote,market,historyStatus,reasons,checkedAt:now};
 }
