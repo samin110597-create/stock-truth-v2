@@ -83,7 +83,7 @@ function trainedTargetPrices(trained,price,dir){
   return dir>0?[bandPrice(price,b.returnBand,'q50'),bandPrice(price,b.returnBand,'q75'),bandPrice(price,b.returnBand,'q90')]:[bandPrice(price,b.returnBand,'q50'),bandPrice(price,b.returnBand,'q25'),bandPrice(price,b.returnBand,'q10')];
 }
 
-export function analyzeQuant({symbol,sourceSymbol=symbol,asset='STOCK',timeframe='1D',bars,mtf={},trainedModel=null,research=null,provider='unknown',fetchedAt=null,credentialPolicy=null,dataStatus='COMPLETED BAR'}){
+export function analyzeQuant({scoreOnly=false,symbol,sourceSymbol=symbol,asset='STOCK',timeframe='1D',bars,mtf={},trainedModel=null,research=null,provider='unknown',fetchedAt=null,credentialPolicy=null,dataStatus='COMPLETED BAR'}){
   const clean=(bars||[]).filter(b=>[b.open,b.high,b.low,b.close].every(finite)&&b.close>0);if(clean.length<80)throw new Error('Standalone quant engine needs at least 80 completed bars.');
   const closes=clean.map(b=>b.close),logs=closes.map(Math.log),rets=logs.map((x,i)=>i?x-logs[i-1]:0),rsi14=rsi(closes,14),structure=structureEngine(clean,rsi14);
   const e20=ema(closes,20),e50=ema(closes,50),e200=ema(closes,200),last=clean.length-1,price=closes[last],tr=trueRange(clean),atr=rollingMean(tr,14),atrBase=rollingMean(atr,50),lastAtr=atr[last]||price*.02,atrPct=lastAtr/price;
@@ -96,6 +96,8 @@ export function analyzeQuant({symbol,sourceSymbol=symbol,asset='STOCK',timeframe
   let heuristic=.22*trend+.09*longTerm+.20*structure.direction+.18*momentum+.10*div+.08*sweep+.06*flow+.04*persistence*trend+.03*cycleBias;if(finite(entropy)&&entropy>.9)heuristic*=.72;if(finite(compression)&&compression<.7)heuristic*=.82;heuristic=clamp(heuristic,-1,1);
   const primaryHorizon=primaryHorizonFor(timeframe),primaryModel=trained?.horizons?.[primaryHorizon],calibrated=!!primaryModel?.validated&&finite(primaryModel.probabilityUp),modelEdge=calibrated?2*(primaryModel.probabilityUp-.5):null;
   let score=calibrated?clamp(.78*modelEdge+.22*heuristic,-1,1):heuristic,dir=Math.abs(score)>=.12?sign(score):0,conviction=Math.round(Math.abs(score)*100);
+  // Replays use the identical pre-forecast score without simulating thousands of unused paths.
+  if(scoreOnly)return {score};
   let regime='MIXED / LOW EDGE';if(finite(compression)&&compression<.72)regime='VOLATILITY COMPRESSION';if(finite(hurst)&&hurst>.55&&finite(entropy)&&entropy<.78&&trend)regime=trend>0?'TREND PERSISTENCE UP':'TREND PERSISTENCE DOWN';if(finite(hurst)&&hurst<.45&&finite(rsi14[last])&&(rsi14[last]<35||rsi14[last]>65))regime='MEAN REVERSION / EXTREME';if(bullAbsorption&&sweep>0)regime='BULLISH ABSORPTION AFTER SWEEP';if(bearAbsorption&&sweep<0)regime='BEARISH ABSORPTION AFTER SWEEP';if(finite(volumeZ)&&volumeZ>2.2&&range/lastAtr>1.6&&rets[last]<0)regime='CAPITULATION-LIKE EXPANSION';
   const mtfState=mtfBias(mtf),alignment=dir&&mtfState.available?mean(mtfState.rows.map(x=>x.bias*dir)):null;
   const sigma=Math.max(std(rets.slice(-64))||.0001,.0001),mu=(mean(rets.slice(-40))||0)*.25+score*sigma*.08,mc=monteCarlo({price,mu,sigma,steps:20,paths:2000,seed:hashSeed(symbol+sourceSymbol+bar.end_ts)});

@@ -1,0 +1,37 @@
+name: Compare daily GEX model and ranking
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/gamma/**'
+      - 'quant/src/gamma.mjs'
+      - '.github/workflows/gamma-study.yml'
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas==2.2.3 numpy==2.2.6 pyarrow==20.0.0
+      - name: Read dated data and replay both models
+        run: |
+          node --test tests/gamma.test.mjs
+          python -u scripts/gamma/prepare.py "$RUNNER_TEMP/gex-panel.json"
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/samin110597-create/stock_scanner-momentum/fdda00ba029c34673f6fabea40d86036f72ad322/frontend/src/utils/calculations.ts -o scripts/gamma/scanner.ts
+          echo "5c5dda6eaddd09d0b4f3485d472fd91511e5498fbc2fdd7e6e63f8d92daf76f8  scripts/gamma/scanner.ts" | sha256sum -c -
+          node scripts/gamma/replay.mjs "$RUNNER_TEMP/gex-panel.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-gex-study
+          path: gamma-report.json
+          retention-days: 30
