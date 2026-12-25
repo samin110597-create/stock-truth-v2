@@ -42,10 +42,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p desks/scanner
-          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock_scanner-momentum/tar.gz/adfe2dce9e4d98b7f31256dd56a1aa7859a6cadb | tar xz --strip-components=1 -C desks/scanner
+          curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock_scanner-momentum/tar.gz/5bfe55250e508a67a6f7ace8eb881f6cbb07572b | tar xz --strip-components=1 -C desks/scanner
           cd desks/scanner/frontend
           npm ci --ignore-scripts --no-audit --no-fund
-          npm run test:run -- src/services/stockApi.test.ts src/services/session.test.ts
+          npm run test:run -- src/services/stockApi.test.ts src/services/session.test.ts src/components/SelectionRationale.test.tsx
           npm run build -- --base=/stock-truth-v2/momentum/
       - name: Restore optional data supplements
         run: node scripts/snapshot-store.mjs restore
