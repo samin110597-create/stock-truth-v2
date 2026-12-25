@@ -116,8 +116,12 @@ jobs:
           curl -fsSL --retry 3 https://codeload.github.com/samin110597-create/stock-intel/tar.gz/refs/heads/main | tar xz --strip-components=1 -C "$d/record"
           node --test quant/market-comparison.test.cjs
           node --check research/desk.mjs
-          python -m unittest discover -s "$d/screener" -p test_market_context.py
-          python -m unittest discover -s "$d/trend" -p test_market_context.py
+          # The screener package imports its fetcher and database when loading the scores.
+          # Install only their import dependencies. No account or notification modules are needed.
+          grep -E '^(yfinance|sqlalchemy|python-dotenv)>=' "$d/screener/requirements.txt" > "$d/scoring-deps.txt"
+          python -m pip install --disable-pip-version-check -r "$d/scoring-deps.txt"
+          (cd "$d/screener" && python -m unittest test_market_context && python -c 'import dashboard_score')
+          (cd "$d/trend" && python -m unittest test_market_context && python -c 'import momentum_model')
           cp -R "$d/scanner/frontend/dist" dist/momentum
           cp -R research dist/research
           cp -R "$d/record/docs" dist/record
