@@ -16,5 +16,18 @@ try{
   await api('/scripts/'+name,'PUT',form);await api('/scripts/'+name+'/subdomain','POST',{enabled:true,previews_enabled:false});
   const base='https://'+name+'.'+sub.subdomain+'.workers.dev';
   const r=await fetch(base+'/health',{signal:AbortSignal.timeout(15000)});if(!r.ok||(await r.json()).status!=='OK')throw Error('Gateway health check failed');
+  // Check the actual route as well as /health, allowing for edge propagation.
+  let state;
+  for(let i=0;i<5&&!state;i++){
+    if(i)await new Promise(resolve=>setTimeout(resolve,5000));
+    try{
+      const check=await fetch(base+'/v1/session?symbol=SPY',{signal:AbortSignal.timeout(18000)});
+      if(!check.ok)continue;
+      const row=await check.json();
+      if(row.symbol==='SPY' && ['RECENT','UNAVAILABLE','CLOSED'].includes(row.status))state=row.status;
+    }catch{}
+  }
+  if(!state)throw Error('Session route validation failed');
+  summary('Session endpoint verified for SPY: '+state);
   output(base);summary('Cloudflare gateway deployed and health verified: '+base+'. Pages remains on GitHub.');
 }catch(e){summary('Gateway activation failed: '+e.message+'. Pages will continue using independent browser fallbacks.');process.exitCode=1;}

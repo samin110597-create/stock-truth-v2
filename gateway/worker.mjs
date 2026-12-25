@@ -146,6 +146,7 @@ export default {async fetch(request,env,ctx){
   if(!['/v1/quote','/v1/history','/v1/session'].includes(url.pathname))return response({error:'Not found'},404);
   const symbol=(url.searchParams.get('symbol')||'').trim().toUpperCase(),tf=url.searchParams.get('timeframe')||'1D';
   if(!valid(symbol)||!['15M','1H','4H','1D'].includes(tf))return response({error:'Invalid symbol or timeframe'},400);
+  const ip=request.headers.get('CF-Connecting-IP')||'unknown';
   if(url.pathname==='/v1/session'){
     if(!/^[A-Z]{1,6}$/.test(symbol))return response({error:'US ticker required'},400);
     const key=new Request(url.origin+'/v1/session?symbol='+symbol);
@@ -162,11 +163,11 @@ export default {async fetch(request,env,ctx){
       return reply;
     })();
     pending.set(key.url,task);
-    try{return await task;}finally{pending.delete(key.url)}
+    try{return (await task).clone();}finally{pending.delete(key.url)}
   }
   const isQuote=url.pathname==='/v1/quote',key=new Request(url.origin+url.pathname+'?'+new URLSearchParams({symbol,...(isQuote?{}:{timeframe:tf,historyVersion:'4'})}));
   const cache=globalThis.caches?.default,cached=cache&&await cache.match(key);if(cached){if(!isQuote)return cached;const q=await cached.clone().json();if(Number.isFinite(q.as_of)&&Date.now()/1000-q.as_of<=900)return cached;}
-  const ip=request.headers.get('CF-Connecting-IP')||'unknown';if(!budget('ip:'+ip,30,60000))return response({symbol,error:'Please wait before refreshing again'},429);
+  if(!budget('ip:'+ip,30,60000))return response({symbol,error:'Please wait before refreshing again'},429);
   if(env.REQUEST_LIMITER){const {success}=await env.REQUEST_LIMITER.limit({key:ip});if(!success)return response({symbol,error:'Please wait before refreshing again'},429);}
   const token=key.url;if(pending.has(token))return (await pending.get(token)).clone();
   const task=(async()=>{try{const data=isQuote?await getQuote(symbol,env):await history(symbol,tf,env),r=response(data,200,isQuote?Math.max(1,Math.min(data.provider==='FMP'?900:60,Math.floor(data.as_of+900-Date.now()/1000))):tf==='1D'?900:300);if(cache)ctx.waitUntil(cache.put(key,r.clone()));return r;}catch{const r=response({symbol,error:'Source unavailable; use independent browser fallback'},503,30);if(cache)ctx.waitUntil(cache.put(key,r.clone()));return r;}})();

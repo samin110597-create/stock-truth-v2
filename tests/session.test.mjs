@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {minutePoint,sessionQuote} from '../gateway/worker.mjs';
+import worker, {minutePoint,sessionQuote} from '../gateway/worker.mjs';
 
 test('US window, provider failover and market timestamps',async()=>{
   const prev=globalThis.fetch,clock=Date.now;
@@ -31,5 +31,34 @@ test('US window, provider failover and market timestamps',async()=>{
     assert.equal((await sessionQuote('ABC',{})).status,'CLOSED');
     t=Date.parse('2026-12-25T15:00:00Z');
     assert.equal((await sessionQuote('ABC',{})).status,'CLOSED');
+  }finally{globalThis.fetch=prev;Date.now=clock;}
+});
+
+test('public session endpoint handles uncached quotes, request limits and holidays',async()=>{
+  const prev=globalThis.fetch,clock=Date.now;
+  let t=Date.parse('2026-12-23T15:16:15Z'),requests=0;
+  const ip='192.0.2.18';
+  const route=(symbol,env={})=>worker.fetch(new Request('https://example.test/v1/session?symbol='+symbol,{headers:{'CF-Connecting-IP':ip}}),env,{});
+  try{
+    Date.now=()=>t;
+    globalThis.fetch=async()=>{
+      requests++;
+      return Response.json({c:55.12,t:t/1000-10});
+    };
+    const live=await route('XYZ',{FINNHUB_KEY:'test'});
+    assert.equal(live.status,200);
+    const data=await live.json();
+    assert.equal(data.status,'RECENT');
+    assert.equal(data.price,55.12);
+    assert.equal(data.session,'Regular session');
+    assert.equal(requests,1);
+    t=Date.parse('2026-12-25T15:16:15Z');
+    const noMarket=await route('XYZ');
+    assert.equal(noMarket.headers.get('Cache-Control'),'no-store');
+    assert.deepEqual(await noMarket.json(),{symbol:'XYZ',status:'CLOSED'});
+    assert.equal((await route('ABC123')).status,400);
+    const blocked=await route('XYZ',{REQUEST_LIMITER:{limit:async({key})=>{assert.equal(key,ip);return {success:false}}}});
+    assert.equal(blocked.status,429);
+    assert.equal(requests,1);
   }finally{globalThis.fetch=prev;Date.now=clock;}
 });
